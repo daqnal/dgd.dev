@@ -34,7 +34,7 @@ Resume available upon credible request.
 
 ## Links
 
-- [Git server](https://git.dgd.dev)
+- [Git server](https://git.dgd.dev/dan/)
 - [GitHub (mirror)](https://github.com/daqnal)
 
 <!-- - [LinkedIn](https://linkedin.com/in/dgdur) (I don't check messages here) -->
