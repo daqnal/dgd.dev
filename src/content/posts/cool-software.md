@@ -16,8 +16,8 @@ Nothing against other distro families, I've just enjoyed my time staying in the 
 
 ### [Arch Linux](https://archlinux.org)
 
-Although it's considered the 🤓 of Linux distros, using it is quite painless after taking the time to learn Linux basics.
-Forums will meme about _READING THE WIKI_, but the Arch Wiki truly is once a great resource once you understand the Linux lingo.
+Although it's considered the 🤓 of Linux distros, using it is quite painless after taking the time to understand Linux basics.
+Forums will meme about _READING THE WIKI_, but the Arch Wiki truly is a great resource once you learn the Linux lingo.
 
 The package manager `pacman` is simple, fast, and oddly satisfying to use.
 In the case that software you want to use is not in the main repos, it is almost certainly on the AUR.
@@ -26,6 +26,9 @@ If it isn't, creating your own package is not too difficult either.
 One distinctive of Arch compared to the other "mainline" distros is that it takes a minimal approach to pre-installed packages.
 When you are just starting out, the lack of seemingly basic packages may be a burden, but once you understand the components of a desktop environment, you can easily install only what you need.
 The `archinstall` command in the ISO also has a lot of great desktop options to quickly spin up any desktop you want to test.
+
+![Arch rice with Hyprland](../images/arch_hyprland.webp)
+_Arch with Hyprland_
 
 ### [CachyOS](https://cachyos.org/)
 
