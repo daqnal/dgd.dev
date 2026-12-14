@@ -3,7 +3,7 @@ import PageLayout from "../layouts/Page.astro";
 import "../styles/global.css";
 ---
 
-<PageLayout>
+<PageLayout title="404">
   <div>
     <p>😳</p>
     <h1>404</h1>
@@ -47,7 +47,7 @@ import "../styles/global.css";
 </style>
 
 <script>
-    document.getElementById("back").addEventListener("click", () => {
+  document.getElementById("back").addEventListener("click", () => {
     if (history.length > 1) {
       history.back();
     } else {

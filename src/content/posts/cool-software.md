@@ -16,7 +16,7 @@ Nothing against other distro families, I've just enjoyed my time staying in the 
 
 ### [Arch Linux](https://archlinux.org)
 
-Although it's considered the 🤓 of Linux distros, using it is quite painless after taking the time to understand Linux basics.
+Although it's considered the 🤓 of Linux distros, using Arch is quite painless after taking the time to understand Linux basics.
 Forums will meme about _READING THE WIKI_, but the Arch Wiki truly is a great resource once you learn the Linux lingo.
 
 The package manager `pacman` is simple, fast, and oddly satisfying to use.
@@ -56,13 +56,16 @@ mangowm, despite its name, is a Wayland compositor that has become a Hyprland co
 I use mango daily on my desktop, and I haven't run into any issues with it since trying it out.
 It also plays nice with [Dux Shell](https://duxlabs.dev/) if you are looking for a pre-configured, easy-to-use tiling desktop setup.
 
+![CachyOS rice with mangowm and Dux Shell](../images/cachy_mango.webp)
+_CachyOS with mangowm and Dux Shell_
+
 ### [oxwm](https://github.com/tonybanters/oxwm)
 
 oxwm is a young, dwm-inspired window manager written in Zig.
 Like dwm, it is fast and minimal but includes its own status bar.
 Unlike dwm, it allows hot-reloading via the Lua config.
 
-If you are dwm-pilled and love compiling your configs from a C header, then you'll likely not want to switch.
+If you are scukless-pilled and love compiling your configs from a C header, then you'll likely not want to switch.
 However, if you like minimal and fast window managers and do not like configuring polybar, then oxwm is a great fit.
 It is still relatively young, but development is active.
 
@@ -70,3 +73,17 @@ oxwm is my current wm of choice for my Thinkpad T480 because it is lightweight, 
 
 ![oxwm rice](../images/oxwm.png)
 _oxwm with XLibre and Artix running on a T480._
+
+## Miscellaneous
+
+### [Vicinae](https://www.vicinae.com/)
+
+Vicinae is a Raycast-like launcher for Linux.
+It includes an app menu, file search, window switcher, calculator, emoji picker, and many more features.
+The extension system is compatible with Raycast in addition to its own first party system.
+
+I would not call this program minimal, and dmenu fans would probably have some critical thoughts, but it is quite fast.
+Vicinae is written in C++ and runs a server in the background, which makes toggling it practically instant, but that comes at the cost of 40-70MB of RAM.
+
+![Vicinae open on a mangowm desktop](../images/vicinae.webp)
+_Vicinae open on a mangowm desktop_

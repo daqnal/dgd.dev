@@ -18,8 +18,6 @@ This movement is the root of most creativity, freedom, and research regarding so
 
 Developers today ought to honor the philosophy that gave them their ability to learn from and contribute to codebases. In almost every circumstance, I believe in writing free and open source software, even when it may make immediate profitability more difficult for a company.
 
-For more information on free software, see the [Free Software Foundation's literature](https://www.fsf.org/about/what-is-free-software).
-
 ## Minimal Complexity
 
 As a developer, one should **always** be seeking to minimize complexity.

@@ -53,31 +53,29 @@ const sillyProjects = [
     desc: "The legendary spinning rat, now in 3d and on the web",
     link: "https://rat.dance",
   },
-  {
-    name: "error-lobotomy",
-    emoji: "😵",
-    desc: "Let your ears be blessed by brainrot upon terminal command failure",
-    link: "https://github.com/daqnal/error-lobotomy",
-  },
+  // {
+  //   name: "error-lobotomy",
+  //   emoji: "😵",
+  //   desc: "Let your ears be blessed by brainrot upon terminal command failure",
+  //   link: "https://github.com/daqnal/error-lobotomy",
+  // },
 ];
 ---
 
-<PageLayout nav={true}>
+<PageLayout nav={true} title="Projects">
   <main id="projects-main">
     <div id="projects-content">
       <h1>Projects</h1>
 
       <dl>
-        {
-          projects.map((proj) => (
-            <div>
-              <dt>
-                {proj.emoji} <a href={proj.link}>{proj.name}</a>
-              </dt>
-              <dd>{proj.desc}</dd>
-            </div>
-          ))
-        }
+        {projects.map((proj) => (
+          <div>
+            <dt>
+              {proj.emoji} <a href={proj.link}>{proj.name}</a>
+            </dt>
+            <dd>{proj.desc}</dd>
+          </div>
+        ))}
       </dl>
 
       <hr />
@@ -85,24 +83,22 @@ const sillyProjects = [
       <h2>Silly Projects</h2>
 
       <dl>
-        {
-          sillyProjects.map((proj) => (
-            <div>
-              <dt>
-                {proj.emoji} <a href={proj.link}>{proj.name}</a>
-              </dt>
-              <dd>{proj.desc}</dd>
-            </div>
-          ))
-        }
+        {sillyProjects.map((proj) => (
+          <div>
+            <dt>
+              {proj.emoji} <a href={proj.link}>{proj.name}</a>
+            </dt>
+            <dd>{proj.desc}</dd>
+          </div>
+        ))}
       </dl>
 
       <hr />
 
       <p id="projects-bottom-p">
-        Find all of my public code on my <a href="https://git.dgd.dev/dan/"
-          >git server</a
-        > or <a href="https://github.com">GitHub</a>
+        Find all of my public code on my{" "}
+        <a href="https://git.dgd.dev/dan/">git server</a> or{" "}
+        <a href="https://github.com">GitHub</a>
       </p>
     </div>
   </main>

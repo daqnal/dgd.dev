@@ -1,25 +1,57 @@
 ---
 import PageLayout from "../layouts/Page.astro";
+import TocItem from "../components/TocItem.astro";
 import "../styles/post.css";
 
+import type { MarkdownHeading } from "astro";
+
 const { title, pubDate, desc, tags } = Astro.props;
+const { headings = [] } = Astro.props as {
+  headings?: MarkdownHeading[];
+};
+
+// Construct table of contents
+type TocHeading = MarkdownHeading & {
+  children?: TocHeading[];
+};
+
+const toc: TocHeading[] = [];
+const stack: TocHeading[] = [];
+
+for (const heading of headings) {
+  const tocHeading: TocHeading = { ...heading, children: [] };
+
+  while (stack.length > 0 && stack[stack.length - 1].depth >= heading.depth) {
+    stack.pop();
+  }
+
+  if (stack.length === 0) {
+    toc.push(tocHeading);
+  } else {
+    stack[stack.length - 1].children?.push(tocHeading);
+  }
+
+  stack.push(tocHeading);
+}
 ---
 
-<PageLayout nav={true}>
+<PageLayout nav={true} title={title}>
   <main id="post-main">
     <div id="post-container">
-      <div>
-        <a href="/posts/">🢐 Posts</a>
+      <div id="post-header-container">
+        <div id="post-info-container">
+          <a href="/posts/">🢐 Posts</a>
 
-        <h1 id="post-title">{title}</h1>
-        <p id="post-desc">{desc}</p>
-        <p id="date-container">
-          {pubDate.toLocaleDateString("en-us")}
-        </p>
+          <h1 id="post-title">{title}</h1>
+          <p id="post-desc">{desc}</p>
+          <p id="date-container">{pubDate.toLocaleDateString("en-us")}</p>
 
-        <p id="tags-container">
-          {tags.map((tag: any) => <span class="tag text-sm">{tag}</span>)}
-        </p>
+          <p id="tags-container">
+            {tags.map((tag: any) => (
+              <span class="tag text-sm">{tag}</span>
+            ))}
+          </p>
+        </div>
 
         <div id="settings-container">
           <label for="font-toggle" id="font-toggle-checkbox" class="checkbox">
@@ -32,7 +64,19 @@ const { title, pubDate, desc, tags } = Astro.props;
 
       <hr />
 
-      <slot />
+      <nav id="toc-container">
+        <ul>
+          {toc.map((heading) => (
+            <TocItem heading={heading} />
+          ))}
+        </ul>
+      </nav>
+
+      <hr />
+
+      <article>
+        <slot />
+      </article>
     </div>
   </main>
 </PageLayout>
@@ -77,8 +121,19 @@ const { title, pubDate, desc, tags } = Astro.props;
     justify-content: center;
   }
 
+  #post-header-container {
+    display: flex;
+  }
+
+  #post-info-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
   #settings-container {
-    margin-top: 24px;
+    align-self: flex-end;
   }
 
   #tags-container {
@@ -86,10 +141,10 @@ const { title, pubDate, desc, tags } = Astro.props;
     display: flex;
     gap: 10px;
     align-items: center;
-    margin: 8px 0;
   }
 
   .tag {
+    font-family: "0xProto", monospace;
     padding: 0px 10px;
     background-color: var(--color-base-100);
   }
@@ -136,8 +191,12 @@ const { title, pubDate, desc, tags } = Astro.props;
     transform: rotate(45deg);
   }
 
+  #toc-container {
+    margin: -16px 0px;
+  }
+
   hr {
     margin-top: 20px;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
   }
 </style>
