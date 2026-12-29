@@ -1,0 +1,49 @@
+---
+import Blog from "../../layouts/Blog.astro";
+import VaultGate from "../../components/VaultGate.astro";
+import PostHeader from "../../components/PostHeader.astro";
+import { render, getCollection } from "astro:content";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { buildPayload } from "../../scripts/vault";
+import { masterPassword, titleFromId } from "../../scripts/vault-build";
+
+export async function getStaticPaths() {
+  const vault = await getCollection("vault");
+  return vault.map((post: any) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const data = post.data;
+const { Content } = await render(post);
+
+// Render the real PostHeader and the post body to HTML strings, then encrypt
+// them together. The header must live inside the blob: anything rendered in
+// the clear would leak the title, date, and tags.
+const container = await AstroContainer.create();
+const header = await container.renderToString(PostHeader, {
+  props: {
+    title: data.title ?? titleFromId(post.id),
+    pubDate: data.pubDate,
+    desc: data.desc,
+    tags: data.tags ?? [],
+    back: "/vault/",
+    backLabel: "Vault",
+    showSettings: false,
+  },
+});
+const body = await container.renderToString(Content);
+
+const payload = await buildPayload(post.id, header + body, {
+  master: masterPassword(),
+  post: data.password,
+});
+---
+
+<Blog title="Vault" showHeader={false} headings={[]} tags={[]}>
+  <div id="vault-body"></div>
+</Blog>
+
+<VaultGate payload={payload} target="#vault-body" />

@@ -1,43 +1,76 @@
 ---
 import TocItem from "./TocItem.astro";
-const { title, pubDate, desc, tags, toc } = Astro.props;
+
+interface Props {
+  title: string;
+  pubDate?: Date;
+  desc?: string;
+  tags?: string[];
+  toc?: any[];
+  // Where the back link points and what it says. Posts use the defaults;
+  // vault posts point back to /vault.
+  back?: string;
+  backLabel?: string;
+  // The font toggle is only wired up by the Blog layout's script; disable it
+  // where that script doesn't run (e.g. injected vault content).
+  showSettings?: boolean;
+}
+
+const {
+  title,
+  pubDate,
+  desc,
+  tags = [],
+  toc = [],
+  back = "/posts/",
+  backLabel = "Posts",
+  showSettings = true,
+} = Astro.props;
 ---
 
 <div id="post-header-container">
   <div id="post-info-container">
-    <a href="/posts/">🢐 Posts</a>
+    <a href={back}>🢐 {backLabel}</a>
 
     <h1 id="post-title">{title}</h1>
-    <p id="post-desc">{desc}</p>
-    <p id="date-container">{pubDate.toLocaleDateString("en-us")}</p>
+    {desc && <p id="post-desc">{desc}</p>}
+    {pubDate && <p id="date-container">{pubDate.toLocaleDateString("en-us")}</p>}
 
-    <p id="tags-container">
-      {tags.map((tag: any) => (
-        <span class="tag text-sm">{tag}</span>
-      ))}
-    </p>
+    {tags.length > 0 && (
+      <p id="tags-container">
+        {tags.map((tag: any) => (
+          <span class="tag text-sm">{tag}</span>
+        ))}
+      </p>
+    )}
   </div>
 
-  <div id="settings-container">
-    <label for="font-toggle" id="font-toggle-checkbox" class="checkbox">
-      <input type="checkbox" id="font-toggle" />
-      <span class="checkmark"></span>
-      <span id="font-text">Serif font</span>
-    </label>
-  </div>
+  {showSettings && (
+    <div id="settings-container">
+      <label for="font-toggle" id="font-toggle-checkbox" class="checkbox">
+        <input type="checkbox" id="font-toggle" />
+        <span class="checkmark"></span>
+        <span id="font-text">Serif font</span>
+      </label>
+    </div>
+  )}
 </div>
 
 <hr />
 
-<nav id="toc-container">
-  <ul>
-    {toc.map((heading) => (
-      <TocItem heading={heading} />
-    ))}
-  </ul>
-</nav>
+{toc.length > 0 && (
+  <>
+    <nav id="toc-container">
+      <ul>
+        {toc.map((heading) => (
+          <TocItem heading={heading} />
+        ))}
+      </ul>
+    </nav>
 
-<hr />
+    <hr />
+  </>
+)}
 
 <style>
   #post-header-container {

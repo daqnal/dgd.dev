@@ -1,0 +1,88 @@
+---
+import PageLayout from "../../layouts/Page.astro";
+import VaultGate from "../../components/VaultGate.astro";
+import { getCollection } from "astro:content";
+import { buildPayload } from "../../scripts/vault";
+import { masterPassword, esc, titleFromId } from "../../scripts/vault-build";
+
+const allPosts = await getCollection("vault");
+
+const sortedPosts = allPosts
+  .filter((post) => post.data.index !== false)
+  .sort((a, b) => {
+    const dateA = a.data.pubDate ? a.data.pubDate.getTime() : 0;
+    const dateB = b.data.pubDate ? b.data.pubDate.getTime() : 0;
+    return dateB - dateA;
+  });
+
+const items = sortedPosts
+  .map((post) => {
+    const link = "/vault/" + post.id;
+    const title = esc(post.data.title ?? titleFromId(post.id));
+    const date = post.data.pubDate
+      ? esc(post.data.pubDate.toLocaleDateString("en-US"))
+      : "";
+    const tags = post.data.tags ?? [];
+
+    return `<div>
+  <dt><a href="${link}">${title}</a></dt>
+  ${post.data.desc ? `<dd><i>${esc(post.data.desc)}</i></dd>` : ""}
+  ${date ? `<dd>${date}</dd>` : ""}
+  ${
+    tags.length
+      ? `<dd><div id="tags-container">${tags
+          .map((tag: string) => `<span class="tag text-sm">${esc(tag)}</span>`)
+          .join("")}</div></dd>`
+      : ""
+  }
+</div>`;
+  })
+  .join("");
+
+// The entire listing is encrypted: titles and links never ship in the clear.
+const payload = await buildPayload(
+  "__index__",
+  `<h1>Vault</h1><dl>${items}</dl>`,
+  { master: masterPassword() },
+);
+---
+
+<PageLayout nav title="Vault">
+  <main id="vault-main">
+    <div id="vault-content"></div>
+  </main>
+</PageLayout>
+
+<VaultGate payload={payload} target="#vault-content" />
+
+<style>
+  #vault-main {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0px 10px;
+  }
+
+  #vault-content {
+    width: 100%;
+    max-width: 500px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #tags-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 8px 0;
+  }
+
+  .tag {
+    padding: 0px 10px;
+    background-color: var(--color-base-100);
+  }
+</style>

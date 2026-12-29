@@ -1,3 +1,6 @@
-[submodule "src/posts"]
-	path = src/posts
+[submodule "src/content/posts"]
+	path = src/content/posts
 	url = ssh://git@git.dgd.dev/dan/posts.git
+[submodule "src/content/vault"]
+	path = src/content/vault
+	url = ssh://git@git.dgd.dev/dan/vault.git
