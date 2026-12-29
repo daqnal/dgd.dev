@@ -2,7 +2,7 @@ import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 const postsCollection = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/posts" }),
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/posts" }),
   schema: z.object({
     title: z.string(),
     pubDate: z.coerce.date().optional(),
@@ -15,7 +15,7 @@ const postsCollection = defineCollection({
 });
 
 const vaultCollection = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/vault" }),
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/vault" }),
   schema: z.object({
     title: z.string().optional(),
     pubDate: z.coerce.date().optional(),

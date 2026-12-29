@@ -1,6 +1,7 @@
 ---
 import PageLayout from "../layouts/Page.astro";
 import "../styles/post.css";
+import "../styles/music-embed.css";
 
 import PostHeader from "../components/PostHeader.astro";
 import type { MarkdownHeading } from "astro";
@@ -48,6 +49,8 @@ for (const heading of headings) {
 </PageLayout>
 
 <script>
+  import "../scripts/music-embed";
+
   const toggle = document.getElementById("font-toggle");
   const main = document.getElementById("post-main");
   const savedFont = localStorage.getItem("blog-font");

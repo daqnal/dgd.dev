@@ -4,6 +4,7 @@ import VaultGate from "../../components/VaultGate.astro";
 import PostHeader from "../../components/PostHeader.astro";
 import { render, getCollection } from "astro:content";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadRenderers } from "astro:container";
 import { buildPayload } from "../../scripts/vault";
 import { masterPassword, titleFromId } from "../../scripts/vault-build";
 
@@ -22,7 +23,15 @@ const { Content } = await render(post);
 // Render the real PostHeader and the post body to HTML strings, then encrypt
 // them together. The header must live inside the blob: anything rendered in
 // the clear would leak the title, date, and tags.
-const container = await AstroContainer.create();
+// MDX entries (vault posts that embed components) need the MDX JSX renderer
+// registered on the container; plain .md entries ignore it. This descriptor
+// mirrors @astrojs/mdx's getContainerRenderer() without pulling the
+// integration's build-time code (and its optional satteri dependency) into
+// the server bundle.
+const renderers = await loadRenderers([
+  { name: "astro:jsx", serverEntrypoint: "@astrojs/mdx/server.js" },
+]);
+const container = await AstroContainer.create({ renderers });
 const header = await container.renderToString(PostHeader, {
   props: {
     title: data.title ?? titleFromId(post.id),

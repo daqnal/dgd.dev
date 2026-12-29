@@ -1,0 +1,23 @@
+---
+interface Props {
+  title: string;
+  artist: string;
+  start?: number;
+}
+
+const { title, artist, start = 0 } = Astro.props;
+const startSeconds = Number.isFinite(start) && start > 0 ? start : 0;
+---
+
+<music-embed
+  data-title={title}
+  data-artist={artist}
+  data-start={String(startSeconds)}
+>
+  <div class="me me--fallback">
+    <div class="me-text">
+      <span class="me-title">{title}</span>
+      <span class="me-artist">{artist}</span>
+    </div>
+  </div>
+</music-embed>

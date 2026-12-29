@@ -39,7 +39,6 @@ const items = sortedPosts
   })
   .join("");
 
-// The entire listing is encrypted: titles and links never ship in the clear.
 const payload = await buildPayload(
   "__index__",
   `<h1>Vault</h1><dl>${items}</dl>`,
@@ -49,11 +48,12 @@ const payload = await buildPayload(
 
 <PageLayout nav title="Vault">
   <main id="vault-main">
-    <div id="vault-content"></div>
+    <div id="vault-content">
+      <VaultGate payload={payload} target="#vault-content" />
+    </div>
   </main>
 </PageLayout>
 
-<VaultGate payload={payload} target="#vault-content" />
 
 <style>
   #vault-main {
