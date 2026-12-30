@@ -1,0 +1,19 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+}
+
+const { src, alt } = Astro.props;
+---
+
+<video src={src}></video>
+
+<style>
+  video {
+    display: block;
+    width: 100%;
+    max-width: 1000px;
+    height: auto;
+  }
+</style>

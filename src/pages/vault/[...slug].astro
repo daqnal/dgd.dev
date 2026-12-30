@@ -2,6 +2,12 @@
 import Blog from "../../layouts/Blog.astro";
 import VaultGate from "../../components/VaultGate.astro";
 import PostHeader from "../../components/PostHeader.astro";
+// Vault content is rendered through AstroContainer and then encrypted, and the
+// container drops both component <style> blocks and <script> tags. Importing a
+// component used by vault MDX bundles its CSS into this route; its client
+// behaviour has to be initialised explicitly (see the script at the bottom).
+import "../../components/MusicEmbed.astro";
+import "../../components/VideoEmbed.astro";
 import { render, getCollection } from "astro:content";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
@@ -53,6 +59,12 @@ const payload = await buildPayload(post.id, header + body, {
 
 <Blog title="Vault" showHeader={false} headings={[]} tags={[]}>
   <div id="vault-body"></div>
+  <VaultGate payload={payload} target="#vault-body" />
 </Blog>
 
-<VaultGate payload={payload} target="#vault-body" />
+<script>
+  // Component scripts don't survive the container render, so vault pages have
+  // to install the embed behaviour themselves.
+  import { initMusicEmbeds } from "../../scripts/music-embed";
+  initMusicEmbeds();
+</script>

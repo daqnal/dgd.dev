@@ -1,23 +1,145 @@
 ---
 interface Props {
+  id: string;
   title: string;
   artist: string;
-  start?: number;
 }
 
-const { title, artist, start = 0 } = Astro.props;
-const startSeconds = Number.isFinite(start) && start > 0 ? start : 0;
+const { id, title, artist } = Astro.props;
+
+const cover = `/songs/${id}/cover.jpg`;
+const audio = `/songs/${id}/preview.mp3`;
 ---
 
-<music-embed
-  data-title={title}
-  data-artist={artist}
-  data-start={String(startSeconds)}
->
-  <div class="me me--fallback">
-    <div class="me-text">
-      <span class="me-title">{title}</span>
-      <span class="me-artist">{artist}</span>
+<div class="music-embed">
+  <audio src={audio} preload="none"></audio>
+
+  <div class="music-body">
+    <img class="music-art" src={cover} alt={`${title} album art`} />
+
+    <div class="music-meta">
+      <span class="music-title text-lg">{title}</span>
+      <span class="music-artist text-sm">{artist}</span>
     </div>
+
+    <button class="music-button" type="button" aria-label="Play">
+      <span class="music-icon icon-play"></span>
+      <span class="music-icon icon-stop"></span>
+    </button>
   </div>
-</music-embed>
+
+  <div class="music-progress">
+    <div class="music-progress-fill"></div>
+  </div>
+</div>
+
+<script>
+  import { initMusicEmbeds } from "../scripts/music-embed";
+  initMusicEmbeds();
+</script>
+
+<style>
+  .music-embed {
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-base-300);
+    background-color: var(--color-base-100);
+    --music-progress: 0%;
+  }
+
+  .music-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px;
+  }
+
+  .music-art {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    background-color: var(--color-base-200);
+  }
+
+  .music-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .music-title {
+    overflow-wrap: anywhere;
+  }
+
+  .music-artist {
+    opacity: 0.75;
+  }
+
+  .music-button {
+    margin-left: auto;
+    margin-right: 12px;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-base-300);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .music-button:hover {
+    background-color: var(--color-base-200);
+  }
+
+  /* Icons are stroke SVGs using currentColor, which an <img> would not
+     inherit; mask them so they take the theme's content color. */
+  .music-icon {
+    width: 18px;
+    height: 18px;
+    background-color: var(--color-base-content);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .icon-play {
+    -webkit-mask-image: url("/icons/play.svg");
+    mask-image: url("/icons/play.svg");
+  }
+
+  .icon-stop {
+    -webkit-mask-image: url("/icons/square.svg");
+    mask-image: url("/icons/square.svg");
+    display: none;
+  }
+
+  /* Logic toggles .playing on the root. */
+  .music-embed.playing .icon-play {
+    display: none;
+  }
+
+  .music-embed.playing .icon-stop {
+    display: block;
+  }
+
+  .music-progress {
+    width: 100%;
+    height: 4px;
+    background-color: var(--color-base-200);
+  }
+
+  .music-progress-fill {
+    height: 100%;
+    width: var(--music-progress);
+    background-color: var(--color-primary);
+  }
+</style>
