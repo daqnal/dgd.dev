@@ -10,6 +10,7 @@ import {
   type VaultPayload,
   type Wrap,
 } from "./vault";
+import { initVaultAssets } from "./vault-assets";
 
 const SESSION_MASTER = "vault:masterKey";
 const keyFor = (slug: string) => `vault:key:${slug}`;
@@ -35,6 +36,10 @@ async function render(
       await decryptBytes(payload.ct, payload.iv, key),
     );
     target.innerHTML = html;
+    // Assets were sealed with this same key at build time. They are fetched
+    // from an explicit base because relative resolution depends on the page URL
+    // having a trailing slash, which /vault/a/b does not.
+    initVaultAssets(target, key, `${import.meta.env.BASE_URL}vault/${payload.slug}/`);
     return true;
   } catch {
     return false;

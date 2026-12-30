@@ -1,7 +1,8 @@
 // Isomorphic vault crypto: runs at build (Node) and in the browser.
 // AES-GCM for content, PBKDF2 for password-derived wrapping keys.
-// A random per-post data key K encrypts the content; K is then wrapped
-// once under the master key and (optionally) once under a per-post key.
+// A random per-post data key K encrypts the content AND every asset beside the
+// post, so one key seals the whole post; K is then wrapped once under the
+// master key and (optionally) once under a per-post key.
 
 export const KDF_ITERATIONS = 600_000;
 
@@ -115,26 +116,80 @@ async function wrapKeyBytes(
   return { salt: b64(salt), iv, ct, iter: KDF_ITERATIONS };
 }
 
-// Build-time only. Returns the payload embedded in the page.
+// Build-time only. Returns the payload embedded in the page together with the
+// per-post key, which the caller reuses to encrypt that post's assets.
 export async function buildPayload(
   slug: string,
   html: string,
   opts: { master: string; post?: string },
-): Promise<VaultPayload> {
-  const dataKey = await crypto.subtle.generateKey(
+): Promise<{ payload: VaultPayload; key: CryptoKey }> {
+  const key = await crypto.subtle.generateKey(
     { name: "AES-GCM", length: 256 },
     true,
     ["encrypt", "decrypt"],
   );
-  const { iv, ct } = await encryptBytes(enc.encode(html), dataKey);
-  const raw = await exportRaw(dataKey);
+  const { iv, ct } = await encryptBytes(enc.encode(html), key);
+  const raw = await exportRaw(key);
 
   return {
-    v: 1,
-    slug,
-    ct,
-    iv,
-    master: await wrapKeyBytes(raw, opts.master, MASTER_SALT),
-    post: opts.post ? await wrapKeyBytes(raw, opts.post) : null,
+    key,
+    payload: {
+      v: 1,
+      slug,
+      ct,
+      iv,
+      master: await wrapKeyBytes(raw, opts.master, MASTER_SALT),
+      post: opts.post ? await wrapKeyBytes(raw, opts.post) : null,
+    },
   };
+}
+
+// Byte blobs are big, so assets skip the base64 the JSON payload uses (which
+// would inflate a clip by a third): iv(12) || ciphertext+tag, as raw bytes.
+export async function encryptAsset(
+  bytes: Uint8Array,
+  key: CryptoKey,
+): Promise<Uint8Array> {
+  const iv = randomBytes(12);
+  const ct = new Uint8Array(
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes),
+  );
+  const out = new Uint8Array(iv.length + ct.length);
+  out.set(iv);
+  out.set(ct, iv.length);
+  return out;
+}
+
+export async function decryptAsset(
+  buf: Uint8Array,
+  key: CryptoKey,
+): Promise<Uint8Array> {
+  const pt = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: buf.subarray(0, 12) },
+    key,
+    buf.subarray(12),
+  );
+  return new Uint8Array(pt);
+}
+
+// Extension -> MIME type for the Blob handed to img/video/audio.
+const MIME: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  gif: "image/gif",
+  avif: "image/avif",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  mov: "video/quicktime",
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  ogg: "audio/ogg",
+  wav: "audio/wav",
+};
+
+export function mimeFor(path: string): string {
+  const ext = path.split(".").pop()?.toLowerCase() ?? "";
+  return MIME[ext] ?? "application/octet-stream";
 }

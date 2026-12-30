@@ -39,7 +39,7 @@ const items = sortedPosts
   })
   .join("");
 
-const payload = await buildPayload(
+const { payload } = await buildPayload(
   "__index__",
   `<h1>Vault</h1><dl>${items}</dl>`,
   { master: masterPassword() },

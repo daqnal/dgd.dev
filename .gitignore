@@ -1,5 +1,8 @@
 # build output
 dist/
+
+# generated vault asset ciphertext (rewritten by dev and build)
+public/vault/
 # generated types
 .astro/
 

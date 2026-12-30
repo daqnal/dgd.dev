@@ -2,12 +2,6 @@ article :is(h1, h2, h3, h4, h5, h6) {
   margin-bottom: 0.25lh;
 }
 
-img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--color-base-300);
-}
-
 p img + em {
   font-size: 0.7em;
 }

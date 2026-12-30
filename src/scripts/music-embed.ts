@@ -8,6 +8,8 @@
 // appear after load (decrypted vault posts are injected via innerHTML, and
 // scripts inside injected HTML never execute).
 
+import { isSealed, unsealNow } from "./vault-assets";
+
 function rootFrom(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
   return (
@@ -55,9 +57,16 @@ function play(root: HTMLElement): void {
 
   root.classList.add("playing");
   root.querySelector(".music-button")?.setAttribute("aria-label", "Stop");
-  audio.currentTime = 0; // always start from the beginning of the preview
-  audio.volume = 0.1;
-  audio.play().catch(() => stop(root));
+
+  // Vault audio arrives encrypted; decrypt it before playback can start. The
+  // rest waits on that so currentTime is never set on a source-less element.
+  (isSealed(audio) ? unsealNow(audio) : Promise.resolve())
+    .then(() => {
+      audio.currentTime = 0; // always start from the beginning of the preview
+      audio.volume = 0.1;
+      return audio.play();
+    })
+    .catch(() => stop(root));
 }
 
 let installed = false;

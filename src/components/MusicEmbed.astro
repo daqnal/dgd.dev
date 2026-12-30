@@ -3,12 +3,13 @@ interface Props {
   id: string;
   title: string;
   artist: string;
+  base?: string;
 }
 
-const { id, title, artist } = Astro.props;
+const { id, title, artist, base = "music" } = Astro.props;
 
-const cover = `/songs/${id}/cover.jpg`;
-const audio = `/songs/${id}/preview.mp3`;
+const cover = `${base}/${id}/cover.jpg`;
+const audio = `${base}/${id}/preview.mp3`;
 ---
 
 <div class="music-embed">

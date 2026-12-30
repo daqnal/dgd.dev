@@ -1,0 +1,30 @@
+---
+// A horizontal strip of Image components. They sit side by side and run off the
+// right edge; the strip scrolls sideways.
+---
+
+<div class="gallery"><slot /></div>
+
+<style>
+  .gallery {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+    margin: 0.5lh 0;
+    /* Keep a swipe from also scrolling the page on touch devices. */
+    overscroll-behavior-x: contain;
+  }
+
+  /* Image.astro's own container is width:100%, which inside this row would make
+     every cell full-width instead of hugging the image. */
+  .gallery > :global(.image-container) {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  /* The frame's own vertical margin would add up inside the strip. */
+  .gallery > :global(.image-container) > :global(.image) {
+    margin: 0;
+  }
+</style>

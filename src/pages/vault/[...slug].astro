@@ -6,13 +6,20 @@ import PostHeader from "../../components/PostHeader.astro";
 // container drops both component <style> blocks and <script> tags. Importing a
 // component used by vault MDX bundles its CSS into this route; its client
 // behaviour has to be initialised explicitly (see the script at the bottom).
+import "../../components/Gallery.astro";
+import "../../components/Image.astro";
 import "../../components/MusicEmbed.astro";
-import "../../components/VideoEmbed.astro";
 import { render, getCollection } from "astro:content";
+import { join } from "node:path";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { buildPayload } from "../../scripts/vault";
-import { masterPassword, titleFromId } from "../../scripts/vault-build";
+import {
+  assetRoot,
+  encryptPostAssets,
+  masterPassword,
+  titleFromId,
+} from "../../scripts/vault-build";
 
 export async function getStaticPaths() {
   const vault = await getCollection("vault");
@@ -51,10 +58,24 @@ const header = await container.renderToString(PostHeader, {
 });
 const body = await container.renderToString(Content);
 
-const payload = await buildPayload(post.id, header + body, {
+const { payload, key } = await buildPayload(post.id, header + body, {
   master: masterPassword(),
   post: data.password,
 });
+
+// The post's own media is sealed with the same key as its body, so it stays
+// unreadable until the page is unlocked. The ciphertext has to be reachable
+// under two different servers: dev serves ONLY public/, while a build serves
+// dist/ (and copies public/ into it BEFORE rendering pages, so a public-only
+// write would ship stale bytes encrypted under a previous key).
+const assetDir = import.meta.env.DEV
+  ? join("public", "vault", post.id)
+  : join("dist", "vault", post.id);
+const source = post.filePath ? assetRoot(post.filePath) : null;
+const sealedAssets = source ? await encryptPostAssets(source, assetDir, key) : [];
+if (sealedAssets.length) {
+  console.log(`[vault] ${post.id}: sealed ${sealedAssets.length} asset(s)`);
+}
 ---
 
 <Blog title="Vault" showHeader={false} headings={[]} tags={[]}>
